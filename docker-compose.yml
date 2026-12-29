@@ -1,0 +1,42 @@
+services:
+  gestfin-apis:
+    build: .
+    container_name: gestfin-apis
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5005}:5005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-PRODUCTION}
+      PORT: "5005"
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      DATABASE_URL: host=postgres port=5432 user=${POSTGRES_USER:-postgres} dbname=${POSTGRES_DB:-gestfin} sslmode=disable password=${POSTGRES_PASSWORD:-postgres}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change_me_in_production}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://gestfin.rafaelleonan.com.br,http://localhost:8080}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      EMAIL_DEV: ${EMAIL_DEV:-}
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: gestfin-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-gestfin}
+    volumes:
+      - gestfin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-gestfin}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gestfin_pgdata:

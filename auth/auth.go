@@ -41,6 +41,9 @@ func (j *JwtWrapper) ValidateToken(signedToken string) (claims *JwtClaim, err er
 		signedToken,
 		&JwtClaim{},
 		func(token *jwt.Token) (interface{}, error) {
+			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+				return nil, errors.New("método de assinatura JWT inválido")
+			}
 			return []byte(j.SecretKey), nil
 		},
 	)

@@ -133,7 +133,7 @@ func (u *User) ConfirmCodeRecover() bool {
 
 func (u DataUser) ValidationRecoverPassword() (bool, string) {
 
-	regLowerCase := regexp.MustCompile(`[A-Z]`)
+	regLowerCase := regexp.MustCompile(`[a-z]`)
 	regUpperCase := regexp.MustCompile(`[A-Z]`)
 	regSpecialCharacters := regexp.MustCompile(`[!@#$%^&*()_+\-=[\]{};':"|,.<>/?~]`)
 	regNumbers := regexp.MustCompile(`[0-9]`)
@@ -282,7 +282,7 @@ func (u DataUser) ValidationChangePassword() (bool, string) {
 		return false, "Usuário não encontrado."
 	}
 
-	regLowerCase := regexp.MustCompile(`[A-Z]`)
+	regLowerCase := regexp.MustCompile(`[a-z]`)
 	regUpperCase := regexp.MustCompile(`[A-Z]`)
 	regSpecialCharacters := regexp.MustCompile(`[!@#$%^&*()_+\-=[\]{};':"|,.<>/?~]`)
 	regNumbers := regexp.MustCompile(`[0-9]`)

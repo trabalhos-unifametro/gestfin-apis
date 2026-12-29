@@ -5,6 +5,8 @@ import (
 	"gestfin-apis/models"
 	"gestfin-apis/routes"
 	"gestfin-apis/utils"
+	"log"
+	"strings"
 	"time"
 )
 
@@ -13,11 +15,13 @@ func init() {
 }
 
 func main() {
-	app := routes.Routes()
 	time.Local = time.UTC
-	models.RunMigrations()
 
-	if err := app.Listen(fmt.Sprint(":", utils.GodotEnv("PORT_APIS"))); err != nil {
-		return
+	if !strings.EqualFold(utils.FirstEnv("true", "AUTO_MIGRATE"), "false") {
+		models.RunMigrations()
 	}
+
+	app := routes.Routes()
+	port := utils.FirstEnv("5005", "PORT", "PORT_APIS")
+	log.Fatal(app.Listen(fmt.Sprintf(":%s", port)))
 }

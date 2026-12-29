@@ -3,9 +3,21 @@ package controllers
 import (
 	"encoding/json"
 	"gestfin-apis/models"
-	"github.com/gofiber/fiber/v2"
 	"strings"
+
+	"github.com/gofiber/fiber/v2"
 )
+
+var allowedUserColumns = map[string]string{
+	"NAME":       "name",
+	"EMAIL":      "email",
+	"DATE_BIRTH": "date_birth",
+	"TEL":        "telephone",
+	"TELEPHONE":  "telephone",
+	"CELL":       "cellphone",
+	"CELLPHONE":  "cellphone",
+	"GENDER":     "gender",
+}
 
 func GetUserDataByToken(c *fiber.Ctx) error {
 	if session, err := ValidateTokenSession(c); err == nil {
@@ -23,24 +35,24 @@ func GetUserDataByToken(c *fiber.Ctx) error {
 }
 
 func UpdateUserByColumn(c *fiber.Ctx) error {
-	if _, err := ValidateTokenSession(c); err == nil {
+	if session, err := ValidateTokenSession(c); err == nil {
 		body := c.Body()
-		list := []string{"NAME", "EMAIL", "DATE_BIRTH", "TEL", "CELL", "GENDER"}
-		var u models.User
-		var user struct {
+		u := models.User{ID: uint(session.UserID)}
+		var payload struct {
 			NewValue string `json:"new_value"`
 			Column   string `json:"column"`
 		}
 
-		if err := json.Unmarshal(body, &user); err != nil {
+		if err := json.Unmarshal(body, &payload); err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON("Estrutura de dados incorreta!")
 		}
 
-		if indexOf(list, user.Column) == -1 {
-			return c.Status(fiber.StatusBadRequest).JSON("Informe o campo que deseja editar.")
+		dbColumn, ok := allowedUserColumns[strings.ToUpper(strings.TrimSpace(payload.Column))]
+		if !ok {
+			return c.Status(fiber.StatusBadRequest).JSON("Informe um campo válido para edição.")
 		}
 
-		if err = u.UpdateByColumn(user.Column, user.NewValue); err != nil {
+		if err = u.UpdateByColumn(dbColumn, payload.NewValue); err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON("Ocorreu um erro ao tentar atualizar o campo.")
 		}
 
@@ -48,13 +60,4 @@ func UpdateUserByColumn(c *fiber.Ctx) error {
 	} else {
 		return c.Status(fiber.StatusUnauthorized).JSON("Você não tem acesso a essa rota ")
 	}
-}
-
-func indexOf(slice []string, value string) int {
-	for i, item := range slice {
-		if item == strings.ToUpper(value) {
-			return i
-		}
-	}
-	return -1
 }

@@ -1,11 +1,19 @@
-FROM golang:1.19-alpine as builder
+FROM golang:1.22-alpine AS builder
 LABEL authors="Rafael Leonan"
-WORKDIR /app
-COPY . .
-COPY .env.production .
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o server
 
-FROM scratch
-COPY .env.production .
-COPY --from=builder /app/server /server
-ENTRYPOINT [ "/server" ]
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/server .
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -H appuser
+
+WORKDIR /app
+COPY --from=builder /app/server /app/server
+USER appuser
+
+EXPOSE 5005
+ENTRYPOINT ["/app/server"]

@@ -2,26 +2,43 @@ package routes
 
 import (
 	"gestfin-apis/controllers"
+	"gestfin-apis/utils"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 )
 
 func Routes() *fiber.App {
+	allowedOrigins := utils.FirstEnv(
+		"https://gestfin.rafaelleonan.com.br,http://localhost:8080,http://localhost:3000",
+		"CORS_ALLOWED_ORIGINS",
+	)
+
 	crs := cors.New(cors.Config{
-		AllowOrigins:     "*",
-		AllowMethods:     "GET, POST, DELETE, PUT, OPTIONS",
-		AllowHeaders:     "*",
-		AllowCredentials: true,
+		AllowOrigins:     allowedOrigins,
+		AllowMethods:     "GET, POST, PUT, DELETE, OPTIONS",
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowCredentials: false,
 	})
 	app := fiber.New(fiber.Config{
 		BodyLimit: 10 * 1024 * 1024, // Limite de 10Mb para envio de arquivos
 	})
 	app.Use(crs)
 
+	healthHandler := func(c *fiber.Ctx) error {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{
+			"status":  "ok",
+			"service": "gestfin-apis",
+		})
+	}
+	app.Get("/health", healthHandler)
+
 	api := app.Group("/api")
 	{
 		v1 := api.Group("/v1")
 		{
+			v1.Get("/health", healthHandler)
+
 			// AUTHENTICATION ROUTES ==============================================================
 			v1.Post("/auth/signin", controllers.SignIn)
 			v1.Post("/auth/generate_code", controllers.GenerateCodeRecoverPassword)

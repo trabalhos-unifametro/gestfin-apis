@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+.env
+.env.*
+!.env.example
+*.log
+docker-compose.yml
+README.md
