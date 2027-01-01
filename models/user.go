@@ -98,7 +98,7 @@ func (u *User) SaveCodeRecover() bool {
 	var codeHasSave bool
 	err := db.Table("gestfin.users").
 		Where("id = ?", u.ID).
-		Updates(map[string]interface{}{"code_recovery": u.CodeRecovery, "expiration_code": time.Now().Add(time.Hour * 24)}).Error
+		Updates(map[string]interface{}{"code_recovery": u.CodeRecovery, "expiration_code": time.Now().UTC().Add(time.Hour * 24)}).Error
 	if err != nil {
 		codeHasSave = false
 	} else {

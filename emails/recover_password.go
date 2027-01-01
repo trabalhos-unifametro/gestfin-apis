@@ -4,107 +4,107 @@ import (
 	"fmt"
 	"gestfin-apis/models"
 	"gestfin-apis/utils"
+	"html"
 	"strings"
 )
 
 func SendEmailCodeRandom(user models.User) error {
-	code := strings.Split(user.CodeRecovery, "")
+	chars := strings.Split(user.CodeRecovery, "")
+	for len(chars) < 5 {
+		chars = append(chars, "-")
+	}
+	safeName := html.EscapeString(user.Name)
 
-	body := fmt.Sprint(`<span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">Recuperação de senha</span>
-		 <div style="width: 100%; text-align: left; margin: 40px 0; line-height: 22px">
-				 <span style="font-size: 20px; font-weight: 400; font-family: 'Poppins', sans-serif; text-align: left">Olá `, user.Name, `,</span><br/>
-				 <span style="font-size: 20px; font-weight: 400; font-family: 'Poppins', sans-serif; text-align: left">
-						 Abaixo está o código de identificação<br/> para recuperar senha:
-				 </span>
-		 </div>
-			<div style="height: 60px; width: 100%; background-color: #F4F4F4; border: 1px solid #0B0B09;">
-					 <table style="height: 100%; width: 100%">
-							 <tr align="center" valign="middle">
-									 <td><span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">`, code[0], `</span></td>
-									 <td><span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">`, code[1], `</span></td>
-									 <td><span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">`, code[2], `</span></td>
-									 <td><span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">`, code[3], `</span></td>
-									 <td><span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">`, code[4], `</span></td>
-							 </tr>
-					 </table>
-			</div>
-		 <div style="margin-top: 40px; width: 100%; text-align: center; font-size: 18px; font-weight: 700; font-family: 'Poppins', sans-serif;">
-				 <span>Este código irá expirar após 24 horas.</span><br/>
-				 <span>Nunca compartilhe esse código com outra pessoa.</span><br/>
-				 <span>Nunca compartilhe sua senha com outra pessoa.</span>
-		 </div>`)
+	body := fmt.Sprintf(`
+		<h2 style="margin: 0 0 20px; font-size: 22px; font-weight: 700; color: #0B0B09; text-align: center;">
+			Recuperação de senha
+		</h2>
+		<p style="margin: 0 0 8px; font-size: 16px; color: #1F2937;">Olá, <b>%s</b>!</p>
+		<p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #374151;">
+			Abaixo está o seu código de identificação de <b>5 dígitos</b> para recuperar sua senha na <b>GestFin</b>:
+		</p>
+		<table role="presentation" cellpadding="0" cellspacing="0" width="100%%" style="background-color: #F4F4F4; border: 2px solid #0B0B09; border-radius: 10px; margin: 0 auto 24px;">
+			<tr align="center" valign="middle" style="height: 64px; color: #0B0B09; font-size: 26px; font-weight: 700;">
+				<td style="padding: 12px 8px;">%s</td>
+				<td style="padding: 12px 8px;">%s</td>
+				<td style="padding: 12px 8px;">%s</td>
+				<td style="padding: 12px 8px;">%s</td>
+				<td style="padding: 12px 8px;">%s</td>
+			</tr>
+		</table>
+		<div style="text-align: center; font-size: 13px; line-height: 1.7; color: #374151; background-color: #FDF8EE; border: 1px solid #DFAF67; border-radius: 8px; padding: 14px 16px;">
+			<div style="font-weight: 700; color: #0B0B09;">Este código expira após 24 horas.</div>
+			<div>Nunca compartilhe este código com outra pessoa.</div>
+			<div>Nunca compartilhe sua senha com outra pessoa.</div>
+		</div>`,
+		safeName,
+		html.EscapeString(chars[0]), html.EscapeString(chars[1]), html.EscapeString(chars[2]),
+		html.EscapeString(chars[3]), html.EscapeString(chars[4]),
+	)
 
-	template := MountLayoutTemplateEmail(body)
-	err := MountEmail(template, "[GESTFIN] - Código de verificação.", utils.CheckToSend(user.Email))
-
-	return err
+	template := MountLayoutTemplateEmail("Código de verificação", body)
+	return MountEmail(template, "[GESTFIN] Código de verificação", utils.CheckToSend(user.Email))
 }
 
 func SuccessfulRecoverPassword(user models.User) error {
-	body := fmt.Sprint(` <span style="font-size: 25px; font-weight: 600; font-family: 'Poppins', sans-serif;">Recuperação de senha</span>
-		 <div style="width: 100%; margin: 40px 0; line-height: 22px; text-align: center">
-				 <span style="font-size: 20px; font-weight: 400; font-family: 'Poppins', sans-serif;">Olá `, user.Name, `,</span><br/>
-				 <span style="font-size: 20px; font-weight: 400; font-family: 'Poppins', sans-serif;">
-						 Sua senha foi redefinida com sucesso!
-				 </span>
-		 </div>
-		 <div style="margin-top: 40px; width: 100%; text-align: center; font-size: 18px; font-weight: 700; font-family: 'Poppins', sans-serif;">
-				 <span>Nunca compartilhe sua senha com outra pessoa.</span>
-		 </div>
-	`)
+	safeName := html.EscapeString(user.Name)
 
-	template := MountLayoutTemplateEmail(body)
-	err := MountEmail(template, "[GESTFIN] - Recuperação de senha.", utils.CheckToSend(user.Email))
+	body := fmt.Sprintf(`
+		<h2 style="margin: 0 0 20px; font-size: 22px; font-weight: 700; color: #0B0B09; text-align: center;">
+			Senha redefinida com sucesso
+		</h2>
+		<p style="margin: 0 0 12px; font-size: 16px; color: #1F2937; text-align: center;">Olá, <b>%s</b>!</p>
+		<p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #374151; text-align: center;">
+			Sua senha na <b>GestFin</b> foi redefinida com sucesso. Você já pode acessar sua conta normalmente.
+		</p>
+		<div style="text-align: center; font-size: 13px; line-height: 1.7; color: #0B0B09; background-color: #FDF8EE; border: 1px solid #DFAF67; border-radius: 8px; padding: 14px 16px; font-weight: 700;">
+			Caso você não tenha realizado esta alteração, entre em contato imediatamente.<br/>
+			Nunca compartilhe sua senha com outra pessoa.
+		</div>`,
+		safeName,
+	)
 
-	return err
+	template := MountLayoutTemplateEmail("Senha redefinida", body)
+	return MountEmail(template, "[GESTFIN] Senha redefinida com sucesso", utils.CheckToSend(user.Email))
 }
 
-func MountLayoutTemplateEmail(body string) string {
-	return fmt.Sprint(`<!-- Inliner Build Version 4380b7741bb759d6cb997545f3add21ad48f010b -->
-		<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-		<html lang="pt" xmlns="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml">
-		<head>
-				<title></title>
-				<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-				<meta name="viewport" content="width=device-width"/>
-				<link rel="preconnect" href="https://fonts.googleapis.com">
-				<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-				<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-		</head>
-		<body style="width: 100% !important;
-								height: 100vh;
-								-webkit-text-size-adjust: 100%;
-								-webkit-font-smoothing: antialiased;
-								-ms-text-size-adjust: 100%;
-								color: #222222;
-								font-family: 'Poppins', sans-serif;
-								font-weight: normal; text-align: left;
-								line-height: 19px;
-								font-size: 14px;
-								margin: 0;
-								padding: 0;
-								background-color: #F3F3F3;
-		">
-		<table style="width: 100%; height: 100%; background-color: transparent;background-image: url('https://gestfin-web.s3.sa-east-1.amazonaws.com/emails/backgroun-login.svg');
-									 background-size: cover" border="0" cellspacing="0">
-				<tr valign="middle" style="height: 130px; background-color: #0B0B09; box-shadow: -1px 9px 13px 5px rgba(0, 0, 0, 0.25);">
-						<th colspan="3" align="center">
-								<img src="https://gestfin-web.s3.sa-east-1.amazonaws.com/emails/logo.svg" alt="GESTFIN" style="display: inline-block" />
-						</th>
-				</tr>
-				<tr>
-					 <td colspan="3" align="center" valign="middle" style="padding: 30px 0; color: #0B0B09">
-							 <div style="width: 490px; background-color: #fff; border-radius: 20px; padding: 40px">
-									 `, body, `
-							 </div>
-					 </td>
-				</tr>
-				<tr style="height: 80px; background-color: #0B0B09" align="center" valign="middle">
-						<td colspan="3">
-								<span style="font-size: 15px; color: #fff">Copyright © 2023 Gestfin</span>
+func MountLayoutTemplateEmail(title, body string) string {
+	return fmt.Sprintf(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title>GestFin — %s</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F4F4F4; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #0B0B09;">
+	<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background-color: #F4F4F4; padding: 24px 12px;">
+		<tr>
+			<td align="center">
+				<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(11, 11, 9, 0.12);">
+					<tr>
+						<td style="background-color: #0B0B09; border-bottom: 3px solid #DFAF67; padding: 28px 24px; text-align: center;">
+							<img src="https://gestfin.rafaelleonan.com.br/icons/Icon-192.png" width="56" height="56" alt="GestFin" style="display: block; margin: 0 auto 10px; border-radius: 12px;" />
+							<div style="font-size: 24px; font-weight: 700; color: #DFAF67; letter-spacing: 2px;">GESTFIN</div>
+							<div style="margin-top: 4px; font-size: 11px; color: #F4F4F4; letter-spacing: 2px; text-transform: uppercase;">
+								Educação Financeira
+							</div>
 						</td>
-				</tr>
-		</table>
-		</body>
-		</html>`)
+					</tr>
+					<tr>
+						<td style="padding: 32px 28px;">
+							%s
+						</td>
+					</tr>
+					<tr>
+						<td style="background-color: #0B0B09; border-top: 2px solid #DFAF67; padding: 18px 24px; text-align: center; font-size: 12px; color: #F4F4F4;">
+							<div style="margin-bottom: 6px;"><a href="https://gestfin.rafaelleonan.com.br" style="color: #DFAF67; text-decoration: none; font-weight: 600;">gestfin.rafaelleonan.com.br</a></div>
+							<div>Copyright © GestFin · Educação Financeira</div>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</body>
+</html>`, html.EscapeString(title), body)
 }

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: gestfin-apis
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: PRODUCTION
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: AUTO_SEED
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://gestfin.rafaelleonan.com.br
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        value: GestFin <noreply-gestfin@rafaelleonan.com.br>
+      - key: DEMO_USER_EMAIL
+        value: demo@gestfin.rafaelleonan.com.br
+      - key: DEMO_USER_PASSWORD
+        sync: false

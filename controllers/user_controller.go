@@ -17,6 +17,7 @@ var allowedUserColumns = map[string]string{
 	"CELL":       "cellphone",
 	"CELLPHONE":  "cellphone",
 	"GENDER":     "gender",
+	"SALARY":     "salary",
 }
 
 func GetUserDataByToken(c *fiber.Ctx) error {

@@ -20,8 +20,11 @@ func main() {
 	if !strings.EqualFold(utils.FirstEnv("true", "AUTO_MIGRATE"), "false") {
 		models.RunMigrations()
 	}
+	if !strings.EqualFold(utils.FirstEnv("true", "AUTO_SEED"), "false") {
+		models.RunSeed()
+	}
 
 	app := routes.Routes()
-	port := utils.FirstEnv("5005", "PORT", "PORT_APIS")
+	port := utils.FirstEnv("8080", "PORT", "PORT_APIS")
 	log.Fatal(app.Listen(fmt.Sprintf(":%s", port)))
 }

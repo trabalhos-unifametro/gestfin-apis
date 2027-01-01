@@ -40,6 +40,7 @@ func Routes() *fiber.App {
 			v1.Get("/health", healthHandler)
 
 			// AUTHENTICATION ROUTES ==============================================================
+			v1.Post("/auth/signup", controllers.SignUp)
 			v1.Post("/auth/signin", controllers.SignIn)
 			v1.Post("/auth/generate_code", controllers.GenerateCodeRecoverPassword)
 			v1.Post("/auth/confirm_code", controllers.ConfirmCode)
@@ -50,6 +51,19 @@ func Routes() *fiber.App {
 			v1.Put("/user/change_password", controllers.ChangePassword)
 			v1.Get("/user/my_data", controllers.GetUserDataByToken)
 			v1.Put("/user/update_by_column", controllers.UpdateUserByColumn)
+			v1.Put("/user/salary", controllers.SaveSalary)
+
+			// EXPENSES ROUTES =========================================================================
+			v1.Get("/expenses", controllers.ListExpenses)
+			v1.Post("/expenses", controllers.CreateExpense)
+			v1.Put("/expenses/:id", controllers.UpdateExpense)
+			v1.Delete("/expenses/:id", controllers.DeleteExpense)
+
+			// GOALS ROUTES ============================================================================
+			v1.Get("/goals", controllers.ListGoals)
+			v1.Post("/goals", controllers.CreateGoal)
+			v1.Put("/goals/:id", controllers.UpdateGoal)
+			v1.Delete("/goals/:id", controllers.DeleteGoal)
 		}
 	}
 

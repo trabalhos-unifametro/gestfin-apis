@@ -10,12 +10,12 @@ REST API em **Go (Fiber v2 + GORM + PostgreSQL)** do projeto acadêmico **GestFi
 | Grupo | Método | Rota | Auth |
 |---|---|---|---|
 | Health | `GET` | `/health` e `/api/v1/health` | Pública |
-| Auth | `POST` | `/auth/signin`, `/auth/generate_code`, `/auth/confirm_code` | Pública |
+| Auth | `POST` | `/auth/signin`, `/auth/signup`, `/auth/generate_code`, `/auth/confirm_code` | Pública |
 | Auth | `PUT` | `/auth/recover_password` | Pública |
 | Usuário | `GET` | `/user/my_data` | JWT (`Bearer <token>`) |
-| Usuário | `PUT` | `/user/update`, `/user/change_password`, `/user/update_by_column` | JWT (`Bearer <token>`) |
-
-> **Escopo atual:** autenticação, recuperação de senha e gestão de perfil de usuário estão implementados. As tabelas `expenses` e `goals` já são migradas pelo GORM, enquanto seus respectivos controllers permanecem reservados para evolução futura.
+| Usuário | `PUT` | `/user/update`, `/user/change_password`, `/user/update_by_column`, `/user/salary` | JWT (`Bearer <token>`) |
+| Despesas | `GET`/`POST`/`PUT`/`DELETE` | `/expenses`, `/expenses/:id` | JWT (`Bearer <token>`) |
+| Objetivos | `GET`/`POST`/`PUT`/`DELETE` | `/goals`, `/goals/:id` | JWT (`Bearer <token>`) |
 
 ## Variáveis de ambiente
 
@@ -24,6 +24,16 @@ Copie `.env.example` para `.env` e ajuste os valores (nunca commite segredos):
 ```bash
 cp .env.example .env
 ```
+
+Principais variáveis: `APP_ENV`, `PORT`, `AUTO_MIGRATE`, `AUTO_SEED`, `DATABASE_URL` (PostgreSQL/Neon com `sslmode=require`), `JWT_SECRET_KEY`, `CORS_ALLOWED_ORIGINS`, `RESEND_API_KEY`, `RESEND_FROM`, `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`.
+
+## Deploy no Render (Free) + Neon + Resend
+
+O repositório inclui `render.yaml` configurado para build via `Dockerfile`:
+
+- **Banco:** PostgreSQL no Neon (`DATABASE_URL` com `sslmode=require`, schema automático `gestfin`).
+- **E-mail transacional (recuperação de senha):** integração direta HTTP com a API do **Resend** usando `RESEND_API_KEY` e `RESEND_FROM` (ex.: `GestFin <noreply-gestfin@rafaelleonan.com.br>`).
+- **Seed idempotente:** cria automaticamente o usuário demo (`DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`), despesas e objetivos iniciais caso o usuário demo ainda não exista.
 
 ## Executando localmente
 
